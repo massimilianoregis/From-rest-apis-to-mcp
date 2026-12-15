@@ -42,7 +42,7 @@ test('MCP writes require independent approval and recover original receipt',asyn
     assert.equal((await commit(c,p.revision+1)).isError,true);
     const receipt=await commit(c);
     assert.notEqual(receipt.isError,true);
-    assert.equal(receipt.structuredContent?.status,'COMMITTED');
+    assert.equal((receipt.structuredContent as {status?:string}|undefined)?.status,'COMMITTED');
     assert.deepEqual((await commit(c)).structuredContent,receipt.structuredContent);
     assert.equal(scheduler.count(actor),1);assert.equal(scheduler.count(foreign),0);
   }finally{
