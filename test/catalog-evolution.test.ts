@@ -20,8 +20,10 @@ test('legacy connection refreshes live catalog; disabled tool cannot execute',as
     // Administrative server-side change, not a tool exposed to the caller.
     report.disable();
     assert.deepEqual(await names(),['base_read']);
-    try{const r=await client.callTool({name:'extra_read'});assert.equal(r.isError,true);}
-    catch(e){assert.ok(e instanceof Error);}
+    let denied=false;
+    try{const r=await client.callTool({name:'extra_read'});denied=r.isError===true;}
+    catch(e){assert.ok(e instanceof Error);denied=true;}
+    assert.equal(denied,true);
     assert.equal(executions,1);
     report.enable();
     assert.deepEqual(await names(),['base_read','extra_read']);
