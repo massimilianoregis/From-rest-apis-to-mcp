@@ -9,7 +9,7 @@ FieldOps is a fictional maintenance platform. The runnable local laboratory demo
 Requires Node.js 24 and npm.
 
 ```sh
-npm install
+npm ci
 npm run check
 npm test
 npm run smoke
@@ -21,4 +21,4 @@ The smoke test launches its own disposable REST server on an ephemeral loopback 
 
 See [chapter map](docs/chapter-map.md), [architecture](docs/architecture.md) and [migration gates](docs/migration.md).
 
-The book's initial draft refers to SDK 2.4.0; this repository pins 2.5.0 because a packaging defect was reported in 2.4.0 ([upstream issue](https://github.com/modelcontextprotocol/typescript-sdk/issues/3166)). The lockfile and successful CI evidence must be verified before describing the companion as a reproducible release.
+The book's initial draft refers to SDK 2.4.0; this repository pins 2.5.0 because a packaging defect was reported in 2.4.0 ([upstream issue](https://github.com/modelcontextprotocol/typescript-sdk/issues/3166)). The dependency lockfile is committed; CI uses `npm ci` to install it without resolving new versions. See [CI verification](https://github.com/massimilianoregis/From-rest-apis-to-mcp/actions) for the exact revision tested. Both the minimal and expanded read catalogs are exercised through the MCP protocol with two independent laboratory identities.
