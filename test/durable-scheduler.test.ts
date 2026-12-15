@@ -57,3 +57,22 @@ test('two processes cannot reserve overlapping intervals; retry returns original
     assert.equal(s.count(coordinator),1);
   }finally{s?.close();await rm(dir,{recursive:true,force:true});}
 });
+
+test('post-commit process loss: persistent receipt reconciles an unknown outcome',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'fieldops-'));const path=join(dir,'scheduler.db');
+  let s:DurableScheduler|undefined;
+  try{
+    s=new DurableScheduler(path,()=>true,()=>1000);
+    const p=s.propose(coordinator,terms);
+    s.approve(manager,p.id,1);s.close();s=undefined;
+    await assert.rejects(exec(process.execPath,['--import','tsx','src/scheduler-worker.ts',
+      path,p.id,'drop-receipt'],{timeout:15000}),
+      (e:unknown)=>typeof e==='object'&&e!==null&&'code' in e&&e.code===75);
+    s=new DurableScheduler(path,()=>true,()=>1000);
+    assert.equal(s.count(coordinator),1);
+    const receipt=s.commit(coordinator,p.id,1);
+    assert.equal(receipt.proposalId,p.id);
+    assert.deepEqual(s.commit(coordinator,p.id,1),receipt);
+    assert.equal(s.count(coordinator),1);
+  }finally{s?.close();await rm(dir,{recursive:true,force:true});}
+});
