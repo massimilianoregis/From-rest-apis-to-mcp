@@ -12,12 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm install --no-audit --no-fund
-      - name: Capture generated public dependency lockfile
-        run: |
-          echo FIELDOPS_LOCKFILE_BEGIN
-          cat package-lock.json
-          echo FIELDOPS_LOCKFILE_END
+      - run: npm ci --no-audit --no-fund
       - run: npm run check
       - run: npm test
       - run: npm run smoke
