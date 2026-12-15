@@ -22,3 +22,23 @@ The test uses the real MCP client and verifies two identities with concurrent re
 Tests close and reopen the database to recover an approved proposal and committed receipt, and launch two separate Node processes that attempt overlapping reservations. Only one should commit. The losing operation is rejected, and retrying the winning proposal returns its receipt. A separate process-loss test exits after commitment but before emitting the receipt and reconciles the result using the durable proposal identity. This is a local scheduling model; there is no external notification, distributed database, production credential, trusted approval UI or remotely exposed write tool. The example uses a deterministic eligibility function, not an actual engineer directory. Protect the file and ensure all writes use the domain transaction.
 
 See the exact CI run for observed evidence; do not treat proposed production gates as passed tests.
+
+## Chapter 5: OpenAPI to registered tools
+
+`openapi/fieldops.json` is a real OpenAPI 3.1 JSON document. The compiler in `src/openapi-tools.ts` selects the two reviewed GET operations, verifies their path and required parameters, generates closed input schemas, and registers callable tools with the SDK's `fromJsonSchema` wrapper. The output schemas, descriptions, credentials and domain adapters remain explicit reviewed application code. The generator is intentionally limited to the supported FieldOps subset; it does not resolve references, follow document-supplied server URLs, or automatically expose new operations.
+
+```sh
+node --import tsx --test test/generated-tools.test.ts
+```
+
+## Chapter 6: live catalog evolution
+
+`test/catalog-evolution.test.ts` uses the SDK's legacy-era in-memory transport. It disables, enables and removes a registered read tool while the client remains connected. Refreshing the list observes the revised catalog; a disabled tool does not execute. These administrative mutations are not model-callable tools. The 2026-07-28 stateless HTTP subscription mechanism is a distinct follow-on exercise.
+
+## Chapter 9: controlled MCP writes
+
+`src/scheduler-tools.ts` registers propose and commit tools against the SQLite domain service in a local trusted harness. `test/scheduler-tools.test.ts` verifies that a proposal does not reserve anything, commitment before approval fails, cross-tenant access fails, a different revision fails, and retry after successful commitment returns the original receipt. Approval is performed independently through the domain service by a simulated authenticated manager, never exposed in the tool catalog. This is a reproducible local exercise, not a deployed approval UI or remotely exposed write service.
+
+```sh
+node --import tsx --test test/catalog-evolution.test.ts test/scheduler-tools.test.ts
+```

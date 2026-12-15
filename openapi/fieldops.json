@@ -1,0 +1,64 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FieldOps local REST API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/assets/{assetId}": {
+      "get": {
+        "operationId": "getAsset",
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^A-[0-9]{1,12}$",
+              "maxLength": 14
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Asset summary"
+          }
+        }
+      }
+    },
+    "/assets/{assetId}/tickets": {
+      "get": {
+        "operationId": "listAssetTickets",
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^A-[0-9]{1,12}$",
+              "maxLength": 14
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active ticket summaries"
+          }
+        }
+      }
+    }
+  }
+}
