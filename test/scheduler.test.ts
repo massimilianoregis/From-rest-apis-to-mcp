@@ -1,0 +1,26 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {Scheduler} from '../src/scheduler.js';
+const actor=(tenantId:string,actorId:string,...permissions:string[])=>({tenantId,actorId,permissions:new Set(permissions)});
+test('approval, tenant, conflict and stable commitment receipt',()=>{
+  let now=1000;const s=new Scheduler(()=>true,()=>now);
+  const a=actor('alpha','coordinator','schedule.propose','schedule.commit','schedule.approve');
+  const b=actor('alpha','manager','schedule.approve');
+  const foreign=actor('beta','other','schedule.commit');
+  const terms={assetId:'A-104',engineerId:'E-1',start:2000,end:3000};
+  const p=s.propose(a,terms);
+  assert.throws(()=>s.commit(a,p.id,1),/APPROVAL_REQUIRED/);
+  assert.throws(()=>s.approve(a,p.id,1),/APPROVAL_DENIED/);
+  assert.throws(()=>s.commit(foreign,p.id,1),/PROPOSAL_UNAVAILABLE/);
+  assert.equal(s.count(),0);
+  s.approve(b,p.id,1);
+  assert.throws(()=>s.commit(a,p.id,2),/APPROVAL_MISMATCH/);
+  const visit=s.commit(a,p.id,1);
+  assert.equal(s.commit(a,p.id,1).id,visit.id);
+  const overlap=s.propose(a,terms);s.approve(b,overlap.id,1);
+  assert.throws(()=>s.commit(a,overlap.id,1),/SLOT_CONFLICT/);
+  const other=s.propose(a,{...terms,start:4000,end:5000});s.approve(b,other.id,1);s.revoke(b,other.id);
+  assert.throws(()=>s.commit(a,other.id,1),/APPROVAL_REQUIRED/);
+  assert.equal(s.count(),1);
+  now=400000;assert.throws(()=>s.approve(b,other.id,1),/APPROVAL_DENIED/);
+});
