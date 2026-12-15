@@ -24,11 +24,14 @@ export async function startOAuthFixture(){
         (req.headers.origin!==undefined&&req.headers.origin!==origin))
         return send(403,{error:'access_denied'});
       if(req.method==='GET'&&req.url==='/.well-known/oauth-authorization-server'){
-        return send(200,{issuer:origin,token_endpoint:origin+'/token',
+        return send(200,{issuer:origin,authorization_endpoint:origin+'/authorize',token_endpoint:origin+'/token',
           response_types_supported:[],grant_types_supported:['client_credentials'],
           token_endpoint_auth_methods_supported:['client_secret_basic','client_secret_post'],
           scopes_supported:['asset.tickets.read']});
       }
+      // SDK 2.5.0 metadata parser requires the URL even for machine-only grants.
+      // Explicitly reject browser authorization; no authorization-code flow is implemented.
+      if(req.url?.split('?')[0]==='/authorize')return send(400,{error:'unsupported_response_type'});
       if(req.method!=='POST'||req.url!=='/token')return send(404,{error:'not_found'});
       if(!(req.headers['content-type']??'').startsWith('application/x-www-form-urlencoded'))
         return send(400,{error:'invalid_request'});
